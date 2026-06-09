@@ -1,0 +1,19 @@
+# Environment / harness-injected files
+.bash_profile
+.bashrc
+.gitconfig
+.profile
+.ripgreprc
+.zprofile
+.zshrc
+
+# IDE
+.idea/
+.vscode/
+
+# Claude local
+.claude/settings.local.json
+
+# OS
+.DS_Store
+Thumbs.db
