@@ -44,25 +44,34 @@ export function TreeSidebar({
   const items = useMemo(() => flatten(tree, expandedIds), [tree, expandedIds]);
   const rowRefs = useRef(new Map<string, HTMLDivElement>());
   const [focusedId, setFocusedId] = useState<string | null>(items[0]?.node.id ?? null);
+  // Mirror of focusedId updated SYNCHRONOUSLY (refs aren't batched), so the keydown handler sees
+  // the row Playwright/native focus just landed on — even before React re-renders.
+  const focusedIdRef = useRef<string | null>(focusedId);
+  const setFocused = (id: string | null) => {
+    focusedIdRef.current = id;
+    setFocusedId(id);
+  };
 
   // Keep focusedId valid as the visible set changes (expansion, external edits). Never steal
   // DOM focus here — only correct the roving tab stop so one row remains tabbable (criterion 7).
   useEffect(() => {
     if (focusedId && items.some((it) => it.node.id === focusedId)) return;
-    setFocusedId(items[0]?.node.id ?? null);
+    setFocused(items[0]?.node.id ?? null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items, focusedId]);
 
   const indexOf = (id: string | null) => items.findIndex((it) => it.node.id === id);
 
   const focusRow = (id: string | null) => {
     if (!id) return;
-    setFocusedId(id);
+    setFocused(id);
     rowRefs.current.get(id)?.focus();
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (!focusedId) return;
-    const i = indexOf(focusedId);
+    const current = focusedIdRef.current;
+    if (!current) return;
+    const i = indexOf(current);
     if (i === -1) return;
     const item = items[i]!;
     const node = item.node;
@@ -128,7 +137,7 @@ export function TreeSidebar({
             onSelect={onSelect}
             onToggleExpand={onToggleExpand}
             onToggleComplete={onToggleComplete}
-            onFocusRow={(n) => setFocusedId(n.id)}
+            onFocusRow={(n) => setFocused(n.id)}
           />
         ))}
       </div>

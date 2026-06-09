@@ -54,6 +54,16 @@ describe('annotate', () => {
     expect(b.progress).toBeCloseTo(2 / 3);
   });
 
+  it('reopens a complete branch when an uncompleted leaf is added (re-derived)', () => {
+    const before = annotate(branch('b', [leaf('b/1.md', true), leaf('b/2.md', true)]));
+    expect(before.status).toBe('complete');
+    // Same branch, now with a new uncompleted leaf — re-deriving flips it back to partial.
+    const after = annotate(branch('b', [leaf('b/1.md', true), leaf('b/2.md', true), leaf('b/3.md')]));
+    expect(after.status).toBe('partial');
+    expect(after.completedLeaves).toBe(2);
+    expect(after.totalLeaves).toBe(3);
+  });
+
   it('rolls up nested branches; empty sub-branch contributes nothing', () => {
     const root = annotate(
       branch('', [

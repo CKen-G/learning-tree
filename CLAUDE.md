@@ -83,8 +83,19 @@ The user must run `npm install`, `npm run build`, `npm test`, etc. themselves to
     `affectedAncestors`. Optimistic `toggleLeaf` already wired in state.ts (M1).
   - Tests: `frontmatter.test.ts` (all §19.1 byte-level cases), `complete.test.ts`
     (disk write, ancestors, cache-freshness §19.3, idempotency, toggle-false, 404, 422).
-  - **Next: M3** — ProgressBadge polish/global % (mostly done in M1) + verify "reopen on add";
-    then **M4** SSE route `/api/events` + `startWatcher` wiring + (self-write-no-broadcast test).
+- **2026-06-09 (M3 done)** — Derived progress UI was delivered in M1 (ProgressBadge, global
+  header badge, Mark-complete affordance). Added `progress-badge.test.tsx` (jsdom component test:
+  "—" for empty, rounded %, complete status) and a "reopen on add" derivation test in progress.test.
+- **2026-06-09 (M4 done)** — Live external edits.
+  - SSE route `GET /api/events` (raw event-stream, no compression, X-Accel-Buffering, 25s ping).
+  - `startWatcher` wired into `server/index.ts` bootstrap (kept OUT of createApp so supertest
+    doesn't spawn watchers) + SIGINT/SIGTERM graceful shutdown.
+  - Client reconcile already in state.ts (tree-changed → refetch tree preserving expand/select/
+    scroll; node-changed → refetch open file in place; 404 → "removed on disk" note).
+  - `TreeSidebar` keyboard now reads focus from a synchronous ref (robust for Playwright press).
+  - Test: `watch.test.ts` (self-write suppressed; external .md → tree-changed + node-changed).
+  - **Next: M5** — E2E spec (§19.4 interruption-free + persistence + keyboard sibling), add
+    `data-testid="stable-ref"`, E2E fixture reset strategy (don't dirty repo), coverage gates.
 
 ## Notes for Future Sessions
 

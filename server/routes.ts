@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import type { Config } from './config';
-import type { CompleteResponse } from '../shared/types';
+import type { CompleteResponse, SseEvent } from '../shared/types';
+import { addClient } from './watch';
 import {
   findNodeByPath,
   getAncestorChain,
@@ -97,6 +98,26 @@ export function createApiRouter(cfg: Config): Router {
     } catch (err) {
       next(err);
     }
+  });
+
+  // SSE stream of external-edit events (§13). MUST NOT sit behind compression (gzip buffers
+  // and defeats per-event flush). `X-Accel-Buffering: no` + a periodic comment ping keep the
+  // stream alive through proxies/idle timeouts; the client's EventSource auto-reconnects.
+  router.get('/events', (req, res) => {
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache',
+      Connection: 'keep-alive',
+      'X-Accel-Buffering': 'no',
+    });
+    res.write('\n');
+    const send = (e: SseEvent) => res.write(`data: ${JSON.stringify(e)}\n\n`);
+    const remove = addClient(send);
+    const ping = setInterval(() => res.write(': keep-alive\n\n'), 25_000);
+    req.on('close', () => {
+      clearInterval(ping);
+      remove();
+    });
   });
 
   return router;
