@@ -74,8 +74,17 @@ The user must run `npm install`, `npm run build`, `npm test`, etc. themselves to
     ReadingPane (react-markdown sanitize→highlight, asset/link rewrite, Mark-complete), ProgressBadge,
     Toasts; App layout + theme.css.
   - Tests: progress, tree, paths, api (health/tree/node/content-assets). **Not yet run (no node).**
-  - **Next: M2** — `frontmatter.setCompletion` + `POST /api/node/complete` (in-place cache update)
-    + `watch.ts` module (markSelfWrite/addClient/broadcast). Optimistic UI already wired in state.ts.
+- **2026-06-09 (M2 done)** — Completion read + write.
+  - `watch.ts` module (markSelfWrite/addClient/broadcast/startWatcher — watcher wired in M4).
+  - `frontmatter.setCompletion` (yaml non-destructive + write-file-atomic; returns
+    `{completed, completedAt}`; 422 guard for unsafe frontmatter; BOM regex uses `﻿`).
+  - `POST /api/node/complete` route: validates leaf, writes, then in-place cache update
+    (delta from cached value, `reannotateAncestors` on deepest-first chain) → returns
+    `affectedAncestors`. Optimistic `toggleLeaf` already wired in state.ts (M1).
+  - Tests: `frontmatter.test.ts` (all §19.1 byte-level cases), `complete.test.ts`
+    (disk write, ancestors, cache-freshness §19.3, idempotency, toggle-false, 404, 422).
+  - **Next: M3** — ProgressBadge polish/global % (mostly done in M1) + verify "reopen on add";
+    then **M4** SSE route `/api/events` + `startWatcher` wiring + (self-write-no-broadcast test).
 
 ## Notes for Future Sessions
 

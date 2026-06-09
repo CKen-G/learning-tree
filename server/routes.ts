@@ -1,6 +1,16 @@
 import { Router } from 'express';
 import type { Config } from './config';
-import { getTree, readNodeContent } from './tree';
+import type { CompleteResponse } from '../shared/types';
+import {
+  findNodeByPath,
+  getAncestorChain,
+  getTree,
+  invalidateCache,
+  readNodeContent,
+} from './tree';
+import { reannotateAncestors } from './progress';
+import { setCompletion } from './frontmatter';
+import { resolveInside } from './paths';
 import { HttpError } from './errors';
 
 /**
@@ -39,5 +49,60 @@ export function createApiRouter(cfg: Config): Router {
     }
   });
 
+  // Toggle a leaf's completion: write the file, then update the cache IN PLACE (§11) so a
+  // subsequent GET /api/tree (reload, second tab, reconnect) reflects it without an external edit.
+  router.post('/node/complete', async (req, res, next) => {
+    try {
+      const body = req.body as Partial<CompleteRequestBody>;
+      if (typeof body?.path !== 'string' || typeof body?.completed !== 'boolean') {
+        throw new HttpError(400, 'BAD_REQUEST', 'Body must be { path: string, completed: boolean }');
+      }
+      const { path: relPath, completed } = body;
+
+      // The path must resolve to a known LEAF. Rebuild the cache once if it's missing (a brand
+      // new file may not be cached yet). Never write to a non-leaf (overview/branch/missing).
+      let tree = await getTree(cfg);
+      let leaf = findNodeByPath(tree, relPath);
+      if (!leaf) {
+        invalidateCache();
+        tree = await getTree(cfg);
+        leaf = findNodeByPath(tree, relPath);
+      }
+      if (!leaf || leaf.type !== 'leaf') {
+        throw new HttpError(404, 'NODE_NOT_FOUND', `No checkable leaf at ${relPath}`);
+      }
+
+      const absFile = resolveInside(cfg.contentRoot, relPath); // 400 on traversal
+      const result = await setCompletion(absFile, completed); // 422 if unsafe frontmatter
+
+      // In-place cache update: only if the cached value actually differs (idempotent otherwise).
+      const prevCompleted = leaf.completed === true;
+      const delta = result.completed === prevCompleted ? 0 : result.completed ? 1 : -1;
+      leaf.completed = result.completed;
+      leaf.completedAt = result.completedAt;
+      const chain = getAncestorChain(tree, relPath); // deepest-first → root
+      reannotateAncestors(chain, delta);
+
+      const response: CompleteResponse = {
+        node: { path: relPath, completed: result.completed, completedAt: result.completedAt },
+        affectedAncestors: chain.map((b) => ({
+          path: b.path,
+          status: b.status,
+          progress: b.progress,
+          completedLeaves: b.completedLeaves,
+          totalLeaves: b.totalLeaves,
+        })),
+      };
+      res.json(response);
+    } catch (err) {
+      next(err);
+    }
+  });
+
   return router;
+}
+
+interface CompleteRequestBody {
+  path: string;
+  completed: boolean;
 }
