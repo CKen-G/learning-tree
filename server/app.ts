@@ -3,6 +3,7 @@ import path from 'node:path';
 import { existsSync } from 'node:fs';
 import type { Config } from './config';
 import { createApiRouter } from './routes';
+import { createAssetHandler, ASSET_ROUTE } from './assets';
 import { errorHandler, HttpError } from './errors';
 
 export interface AppDeps {
@@ -22,6 +23,9 @@ export function createApp({ cfg }: AppDeps): Express {
 
   // IMPORTANT (§13): no compression middleware in front of /api/events — gzip buffers SSE.
   app.use('/api', createApiRouter(cfg));
+
+  // Read-only content assets (images, etc.). Express 4 wildcard splat.
+  app.get(ASSET_ROUTE, createAssetHandler(cfg));
 
   if (process.env.NODE_ENV === 'production') {
     const webDir = path.resolve(process.cwd(), 'dist/web');

@@ -59,8 +59,23 @@ The user must run `npm install`, `npm run build`, `npm test`, etc. themselves to
 ## Status / Progress Log
 
 - **2026-06-09** — Repo initialized (git user `kenn`, branch `main`, `.gitignore`). Spec sheet
-  added and committed (verified no secrets). CLAUDE.md filled in. **Next: M0 scaffold.**
-  Noted blocker: Node/npm not installed in sandbox — code written but not yet executed/verified.
+  added and committed (verified no secrets). CLAUDE.md filled in.
+  Blocker: Node/npm not installed in sandbox — code written but not yet executed/verified.
+- **2026-06-09 (M0 done)** — Scaffold committed (`2290d83`): package.json, ts/vite/vitest/
+  playwright configs, shared types, server (config/errors/app/health), blank web shell, fixtures.
+- **2026-06-09 (M1 done)** — Read-only tree + reading pane.
+  - Server: `paths.resolveInside`, `progress.annotate`/`reannotateAncestors`, `tree.ts`
+    (walkTree/readLeaf/sortNodes/title resolution + in-memory cache + findNode/ancestor helpers +
+    readNodeContent), `assets.ts` (`/content-assets`, traversal-first then dotfile/.md guards),
+    routes `/api/tree` + `/api/node`.
+  - Web: `api.ts` (fetch + SSE), `state.ts` (store hook: tree/expansion/selection/content/toasts +
+    optimistic toggle wired for M2 + SSE reconcile for M4), `tree-utils.ts` (immutable optimistic
+    update + applyAncestors), components TreeSidebar/TreeRow (ARIA tree, roving tabindex, keyboard),
+    ReadingPane (react-markdown sanitize→highlight, asset/link rewrite, Mark-complete), ProgressBadge,
+    Toasts; App layout + theme.css.
+  - Tests: progress, tree, paths, api (health/tree/node/content-assets). **Not yet run (no node).**
+  - **Next: M2** — `frontmatter.setCompletion` + `POST /api/node/complete` (in-place cache update)
+    + `watch.ts` module (markSelfWrite/addClient/broadcast). Optimistic UI already wired in state.ts.
 
 ## Notes for Future Sessions
 
