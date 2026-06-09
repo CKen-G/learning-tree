@@ -10,12 +10,14 @@ export default defineConfig({
   fullyParallel: false,
   retries: 0,
   reporter: [['list']],
+  // Copy the pristine fixture to a throwaway run dir so check-off writes never dirty the repo.
+  globalSetup: './tests/e2e/global-setup.ts',
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     trace: 'on-first-retry',
   },
   webServer: {
-    command: 'npm run build && cross-env NODE_ENV=production CONTENT_DIR=./tests/fixtures/e2e-content PORT=4178 tsx server/index.ts',
+    command: `npm run build && cross-env NODE_ENV=production CONTENT_DIR=./tests/.e2e-run PORT=${PORT} tsx server/index.ts`,
     url: `http://127.0.0.1:${PORT}/api/health`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

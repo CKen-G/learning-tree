@@ -55,10 +55,11 @@ export function createApiRouter(cfg: Config): Router {
   router.post('/node/complete', async (req, res, next) => {
     try {
       const body = req.body as Partial<CompleteRequestBody>;
-      if (typeof body?.path !== 'string' || typeof body?.completed !== 'boolean') {
+      const relPath = body?.path;
+      const completed = body?.completed;
+      if (typeof relPath !== 'string' || typeof completed !== 'boolean') {
         throw new HttpError(400, 'BAD_REQUEST', 'Body must be { path: string, completed: boolean }');
       }
-      const { path: relPath, completed } = body;
 
       // The path must resolve to a known LEAF. Rebuild the cache once if it's missing (a brand
       // new file may not be cached yet). Never write to a non-leaf (overview/branch/missing).

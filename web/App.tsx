@@ -67,7 +67,7 @@ export function App() {
         >
           ☰
         </button>
-        <h1>Learning Tree</h1>
+        <h1 data-testid="stable-ref">Learning Tree</h1>
         {tree && (
           <div className="app-header__progress">
             <ProgressBadge

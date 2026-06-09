@@ -94,8 +94,22 @@ The user must run `npm install`, `npm run build`, `npm test`, etc. themselves to
     scroll; node-changed → refetch open file in place; 404 → "removed on disk" note).
   - `TreeSidebar` keyboard now reads focus from a synchronous ref (robust for Playwright press).
   - Test: `watch.test.ts` (self-write suppressed; external .md → tree-changed + node-changed).
-  - **Next: M5** — E2E spec (§19.4 interruption-free + persistence + keyboard sibling), add
-    `data-testid="stable-ref"`, E2E fixture reset strategy (don't dirty repo), coverage gates.
+- **2026-06-09 (M5 done)** — Interruption-free polish + E2E.
+  - `data-testid="stable-ref"` on header h1; empty/error/parseError/removed states + theming +
+    toasts already in place from earlier milestones.
+  - E2E: `tests/e2e/global-setup.ts` copies the fixture to gitignored `tests/.e2e-run` so check-off
+    writes never dirty the repo; `playwright.config` builds then runs prod server against it.
+  - `tests/e2e/checkoff.spec.ts`: §19.4 interruption-free + persistence (criteria 1-5) and a
+    keyboard/focus-not-stolen sibling test (criterion 7, uses Quadratic to stay independent).
+  - Coverage: added `@vitest/coverage-v8` + `test:coverage` script; gates on frontmatter/progress.
+  - README.md added. **Build per spec is feature-complete (M0-M5).**
+
+## Verification status
+
+- Node ≥ 20 not in sandbox; bootstrapped Node **18.4.0** via PyPI `nodejs-bin` to attempt
+  typecheck/tests. (18.4 is below the project target, so treat results as indicative.)
+- Run `node <path>/npm-cli.js install` then `npm run typecheck` / `npm test` / `npm run test:e2e`
+  on real Node ≥ 20 to fully validate. See log entries below for what was actually executed.
 
 ## Notes for Future Sessions
 

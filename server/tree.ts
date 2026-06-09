@@ -153,11 +153,6 @@ export function invalidateCache(): void {
   buildInFlight = null;
 }
 
-/** Accessor for the live cached tree (used by the route's in-place self-write update, §11). */
-export function getCachedTree(): TreeNode | null {
-  return cached;
-}
-
 /** Depth-first lookup by POSIX relative path ('' is the root). */
 export function findNodeByPath(root: TreeNode, relPath: string): TreeNode | null {
   if (root.path === relPath) return root;
