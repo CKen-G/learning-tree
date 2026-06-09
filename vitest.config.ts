@@ -1,0 +1,24 @@
+import { defineConfig } from 'vitest/config';
+import react from '@vitejs/plugin-react';
+
+export default defineConfig({
+  plugins: [react()],
+  test: {
+    globals: true,
+    // Default to Node for server/unit tests; component tests opt into jsdom via a
+    // `// @vitest-environment jsdom` docblock at the top of the file.
+    environment: 'node',
+    setupFiles: ['./tests/setup.ts'],
+    include: ['tests/**/*.test.{ts,tsx}'],
+    exclude: ['tests/e2e/**', 'node_modules', 'dist'],
+    coverage: {
+      provider: 'v8',
+      include: ['server/**/*.ts', 'shared/**/*.ts'],
+      // Correctness-critical modules must stay well covered (spec §19.5).
+      thresholds: {
+        'server/frontmatter.ts': { lines: 95, functions: 95, statements: 95 },
+        'server/progress.ts': { lines: 95, functions: 95, statements: 95 },
+      },
+    },
+  },
+});

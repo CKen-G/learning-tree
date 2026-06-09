@@ -5,30 +5,66 @@ conversation can be cleared at any time without losing project context.
 
 ## Project
 
-**Learning Tree** — _(awaiting SPEC sheet; description to be filled in once the spec is uploaded)._
+**Learning Tree** — a local-first study tracker that turns a folder of Markdown files into a
+hierarchical, check-off-as-you-learn tree. Folders are branches; `.md` files are leaves. Leaf
+completion is persisted (non-destructively) in each file's YAML frontmatter; branch progress is
+always *derived*, never stored. Two hard constraints: (1) ticking a box must never reload, dialog,
+shift layout, jump scroll, or collapse the tree ("interruption-free"); (2) files are the database.
 
-## Status / Progress Log
+Full normative spec: **`learning-tree-spec-sheet.md`** (v2.2). Read it at the start of any session.
 
-- **2026-06-09** — Repository initialized. Git configured (user `kenn`, `kenncg15@gmail.com`),
-  default branch `main`, `.gitignore` added for environment/IDE/harness files. CLAUDE.md created.
-  Awaiting SPEC sheet upload before implementation begins.
+## Tech Stack
+
+- **Runtime:** Node ≥ 20, TypeScript throughout.
+- **Client:** Vite + React 18, `react-markdown` + `remark-gfm` + `rehype-sanitize` **then**
+  `rehype-highlight` (order is load-bearing — see spec §4).
+- **Server:** Express **4** (wildcard route syntax is major-specific). `gray-matter` (read-only FM
+  parse), `yaml` / eemeli (non-destructive write), `write-file-atomic`, `chokidar` (watch).
+- **Tests:** Vitest + supertest (unit/integration), Playwright (E2E interruption-free).
+
+## ⚠️ Environment caveat
+
+**Node/npm are NOT installed in this sandbox.** Code can be written but not run/built/tested here.
+The user must run `npm install`, `npm run build`, `npm test`, etc. themselves to verify.
 
 ## Conventions
 
-- **Git author:** all commits use `kenn <kenncg15@gmail.com>` (configured locally in this repo).
-- **Branch:** `main` is the default branch.
-- **Commits:** commit logical units of work; keep messages descriptive.
+- **Git author:** commits use `kenn <kenncg15@gmail.com>` (configured locally in this repo).
+- **Branch:** `main`. Commit per milestone.
+- **Build output:** Vite writes `dist/web`; the prod server (`server/index.ts`) MUST serve that
+  same `dist/web` dir (not `web/dist`). Prod boot fails loudly if `dist/web/index.html` absent.
+- **Ports:** dev → Vite 5173 (proxies `/api`, `/content-assets` to API 5174); prod → 4173.
 
-## Architecture
+## Key contracts (do not drift — see spec §9, §13)
 
-_(To be documented as the codebase is built out from the spec.)_
+- Types live in `shared/types.ts`, imported type-only by both server and web.
+- `GET /api/tree`, `GET /api/node?path=`, `POST /api/node/complete`, `GET /api/health`,
+  `GET /api/events` (SSE), `GET /content-assets/<rel>`.
+- Self-writes (check-offs) are suppressed from the watcher AND update the in-memory cache in place
+  (spec §11) — never broadcast `tree-changed`. External edits do broadcast.
+- Branch status ∈ {empty,none,partial,complete}; `progress = done/total` or `null` when total 0.
 
-## Build / Test / Run
+## Milestone Plan (spec §21) — build in order
 
-_(Commands to be added once the tech stack is established by the spec.)_
+- **M0 Scaffold** — Vite React-TS + Express + shared types + scripts/configs/fixtures.
+  DoD: `npm run dev` serves blank app; `/api/health` 200; `npm test` runs (0 tests OK).
+- **M1 Read-only tree + reading pane** — config, paths, tree, progress, `/api/tree`, `/api/node`,
+  `/content-assets`; TreeSidebar + ReadingPane (no completion).
+- **M2 Completion read+write** — `setCompletion` (yaml+atomic), `POST /api/node/complete`,
+  optimistic `toggleLeaf`.
+- **M3 Derived progress UI** — ProgressBadge, global %, "Mark complete" affordance.
+- **M4 Live external edits** — chokidar→SSE + self-write suppression; client EventSource reconcile.
+- **M5 Interruption-free polish** — keyboard nav, ARIA, empty/error states, theming, toasts; E2E green.
+
+## Status / Progress Log
+
+- **2026-06-09** — Repo initialized (git user `kenn`, branch `main`, `.gitignore`). Spec sheet
+  added and committed (verified no secrets). CLAUDE.md filled in. **Next: M0 scaffold.**
+  Noted blocker: Node/npm not installed in sandbox — code written but not yet executed/verified.
 
 ## Notes for Future Sessions
 
-- The SPEC sheet defines the work. Re-read it (and this file) at the start of a cleared session.
-- Update the **Status / Progress Log** above after each meaningful milestone so context survives
-  conversation resets.
+- The SPEC sheet (`learning-tree-spec-sheet.md`) is the source of truth. Re-read it + this file.
+- Update the **Status / Progress Log** after each milestone so context survives resets.
+- Reference implementations in the spec are copyable but refactorable as long as the contracts
+  (§9, §13) and interruption-free criteria (§15) hold.

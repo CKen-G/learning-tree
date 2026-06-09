@@ -1,18 +1,34 @@
-# Environment / harness-injected files
+# Environment / harness-injected files (some are char-device mounts, not regular files)
 .bash_profile
 .bashrc
 .gitconfig
+.gitmodules
+.mcp.json
 .profile
 .ripgreprc
 .zprofile
 .zshrc
 
 # IDE
+.idea
 .idea/
+.vscode
 .vscode/
 
 # Claude local
 .claude/settings.local.json
+
+# Node / build
+node_modules/
+dist/
+*.log
+npm-debug.log*
+
+# Test artifacts
+coverage/
+test-results/
+playwright-report/
+playwright/.cache/
 
 # OS
 .DS_Store
