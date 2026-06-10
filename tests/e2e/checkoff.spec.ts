@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { E2E_RUN_DIR } from './global-setup';
+import { E2E_RUN_DIR } from './prepare-content';
 
 const LINEAR_FILE = path.join(E2E_RUN_DIR, 'algebra', 'equations', '01-linear.md');
 
@@ -41,8 +41,11 @@ test('check-off is interruption-free and persists (§19.4)', async ({ page }) =>
   expect(after).toEqual(before); // criteria 3 + 4
   expect(navigated).toBe(false); // criterion 1
 
-  // Branch progress badge reflects the new state (1 of 2 in Equations).
-  await expect(page.getByRole('treeitem', { name: 'Equations' })).toContainText('50%');
+  // Branch progress badge reflects the new state (1 of 2 in Equations). Scope to the expanded
+  // branch row: a bare `name: 'Equations'` also matches the "Linear/Quadratic Equations" leaves.
+  await expect(page.getByRole('treeitem', { name: 'Equations', expanded: true })).toContainText(
+    '50%',
+  );
 
   // Persistence via frontmatter: reload and the box is still checked; file written on disk.
   await page.reload();
