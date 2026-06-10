@@ -23,10 +23,11 @@ npm install
 npm run dev          # then open http://localhost:5173
 ```
 
-Click **Getting Started → Tour: Using Learning Tree** in the sidebar. That page
-is a built-in, hands-on tutorial that teaches the app *by using the app* — read
-it, tick it complete, and watch your progress roll up. When you're ready, delete
-the sample branches and drop in your own notes.
+Expand **Getting Started** in the sidebar and work through its leaves in order.
+It's a built-in, hands-on tutorial that teaches the app *by using the app* —
+each short leaf covers one idea, and a nested sub-branch lets you watch progress
+roll up the tree as you tick things off. When you're done, delete the sample
+branches and drop in your own notes.
 
 ## Requirements
 
