@@ -32,13 +32,24 @@ function isSelfWrite(abs: string): boolean {
  * Self-writes (check-offs) and atomic temp files are suppressed so they never cause a refetch.
  */
 export function startWatcher(contentRoot: string, invalidateCache: () => void): FSWatcher {
+  const root = path.resolve(contentRoot);
+  // Ignore dotfiles AND write-file-atomic temp files (e.g. `01-linear.md.4f3a2b1c`), which would
+  // otherwise fire add/unlink events that are NOT in recentSelfWrites and leak a spurious
+  // tree-changed, defeating the friction-free guarantee. The dotfile check is scoped to segments
+  // BELOW the content root: a matcher against the absolute path would treat the whole tree as
+  // hidden whenever the content root (or any ancestor) is itself a dot-directory — e.g. an E2E
+  // run dir like `.e2e-run`, or a content folder under `~/.config` — silently killing the watcher.
+  const ignored = (p: string): boolean => {
+    const abs = path.resolve(p);
+    if (abs === root) return false; // never ignore the watch root itself
+    const rel = path.relative(root, abs);
+    const hidden = rel.split(path.sep).some((seg) => seg.startsWith('.'));
+    return hidden || /\.md\.[0-9a-z]+$/i.test(path.basename(abs));
+  };
   return chokidar
-    .watch(contentRoot, {
+    .watch(root, {
       ignoreInitial: true,
-      // Ignore dotfiles AND write-file-atomic temp files (e.g. `01-linear.md.4f3a2b1c`),
-      // which would otherwise fire add/unlink events that are NOT in recentSelfWrites and
-      // leak a spurious tree-changed, defeating the friction-free guarantee.
-      ignored: /(^|[/\\])\.|\.md\.[0-9a-z]+$/i,
+      ignored,
       awaitWriteFinish: { stabilityThreshold: 200, pollInterval: 50 },
     })
     .on('all', (_event, p) => {

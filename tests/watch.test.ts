@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import type { FSWatcher } from 'chokidar';
@@ -50,6 +50,29 @@ describe('startWatcher (self-write suppression)', () => {
       expect(events.some((e) => e.type === 'tree-changed')).toBe(true);
       expect(events.some((e) => e.type === 'node-changed' && e.path === 'b.md')).toBe(true);
       expect(invalidated).toBeGreaterThan(0);
+    },
+    10_000,
+  );
+
+  it(
+    'still fires when the content root is itself a dot-directory (e.g. .e2e-run, ~/.config/...)',
+    async () => {
+      // Regression: the dotfile ignore matcher must be scoped to segments BELOW the root, not the
+      // absolute path — otherwise a hidden content root makes chokidar ignore the whole tree.
+      const base = mkdtempSync(path.join(tmpdir(), 'lt-watch-'));
+      dir = base; // afterEach cleans the whole base
+      const root = path.join(base, '.hidden-root');
+      mkdirSync(path.join(root, 'sub'), { recursive: true });
+
+      const events: SseEvent[] = [];
+      removeClient = addClient((e) => events.push(e));
+      watcher = startWatcher(root, () => {});
+      await new Promise<void>((res) => watcher!.on('ready', () => res()));
+
+      writeFileSync(path.join(root, 'sub', 'new.md'), 'hi\n'); // nested under a dot-root
+      await delay(800);
+      expect(events.some((e) => e.type === 'tree-changed')).toBe(true);
+      expect(events.some((e) => e.type === 'node-changed' && e.path === 'sub/new.md')).toBe(true);
     },
     10_000,
   );
