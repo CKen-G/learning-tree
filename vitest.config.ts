@@ -1,8 +1,10 @@
 import { defineConfig } from 'vitest/config';
-import react from '@vitejs/plugin-react';
 
 export default defineConfig({
-  plugins: [react()],
+  // No @vitejs/plugin-react here: vitest transforms JSX via esbuild, and adding the plugin pulls
+  // in a second copy of vite's types (Plugin type clash). `esbuild.jsx: 'automatic'` is all the
+  // component tests need.
+  esbuild: { jsx: 'automatic' },
   test: {
     globals: true,
     // Default to Node for server/unit tests; component tests opt into jsdom via a

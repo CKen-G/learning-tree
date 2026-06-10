@@ -15,6 +15,13 @@ const humanize = (file: string): string =>
     .replace(/\b\w/g, (c) => c.toUpperCase())
     .trim();
 
+/** Normalize a frontmatter timestamp (string or YAML-parsed Date) to an ISO string, else null. */
+function isoOrNull(v: unknown): string | null {
+  if (typeof v === 'string') return v;
+  if (v instanceof Date && !Number.isNaN(v.getTime())) return v.toISOString();
+  return null;
+}
+
 /** First `# H1` in the body, ignoring headings inside fenced code blocks (§7.3, §12.2 note). */
 function firstH1(body: string): string | null {
   const noFences = body.replace(/^```[\s\S]*?^```/gm, '');
@@ -43,7 +50,8 @@ export async function readLeaf(abs: string, rel: string): Promise<TreeNode> {
     title,
     order: typeof data.order === 'number' ? data.order : null,
     completed: data.completed === true,
-    completedAt: typeof data.completed_at === 'string' ? data.completed_at : null,
+    // gray-matter's YAML parser turns ISO timestamps into Date objects, so accept both.
+    completedAt: isoOrNull(data.completed_at),
     parseError,
   };
 }

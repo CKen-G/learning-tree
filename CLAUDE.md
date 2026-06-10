@@ -104,12 +104,30 @@ The user must run `npm install`, `npm run build`, `npm test`, etc. themselves to
   - Coverage: added `@vitest/coverage-v8` + `test:coverage` script; gates on frontmatter/progress.
   - README.md added. **Build per spec is feature-complete (M0-M5).**
 
-## Verification status
+## Verification status (executed 2026-06-09 on bootstrapped Node 18.4.0)
 
-- Node ≥ 20 not in sandbox; bootstrapped Node **18.4.0** via PyPI `nodejs-bin` to attempt
-  typecheck/tests. (18.4 is below the project target, so treat results as indicative.)
-- Run `node <path>/npm-cli.js install` then `npm run typecheck` / `npm test` / `npm run test:e2e`
-  on real Node ≥ 20 to fully validate. See log entries below for what was actually executed.
+Node ≥ 20 isn't in the sandbox; bootstrapped Node 18.4.0 via PyPI `nodejs-bin`, and reached the
+npm registry through the host proxy at **`http://127.0.0.1:3128`** (must use the IPv4 literal —
+`localhost` resolves to `::1` which the proxy refuses; npm config can't be written to `~/.npmrc`
+since `$HOME` is read-only, so set `HOME=$TMPDIR/fakehome` with an `.npmrc`, or pass `--https-proxy`).
+
+What passed:
+- `npm install` → 492 packages (EBADENGINE warnings only, expected on Node 18).
+- `tsc --noEmit` → **clean (0 errors)**.
+- `vitest run` → **50/50 tests pass** (8 files: progress, paths, tree, frontmatter, api, complete,
+  progress-badge, watch).
+- `vite build` → **dist/web** produced (501 modules).
+- Runtime smoke (esbuild-bundled server, real HTTP): health, tree (4 leaves), POST complete
+  (ancestors `1/2,1/3,1/4` exactly per §13), cache-freshness after POST, SPA 200, guards
+  md=403/dotfile=403/node 404 — **all correct**.
+
+NOT runnable in this sandbox: `tsx` (server entry / playwright webServer) fails with `EPERM` on
+its IPC pipe, so **Playwright E2E was not executed here** — run `npm run test:e2e` on a normal
+machine. (Smoke test used an esbuild CJS bundle of the server to bypass tsx.)
+
+Bugs found & fixed via verification: (1) `vitest.config.ts` dual-vite `Plugin` type clash → dropped
+the react plugin, use `esbuild.jsx:'automatic'`; (2) `readLeaf` dropped `completed_at` because
+gray-matter's YAML parses ISO timestamps to `Date` → added `isoOrNull` to accept string|Date.
 
 ## Notes for Future Sessions
 
