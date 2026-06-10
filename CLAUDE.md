@@ -24,8 +24,13 @@ Full normative spec: **`learning-tree-spec-sheet.md`** (v2.2). Read it at the st
 
 ## ⚠️ Environment caveat
 
-**Node/npm are NOT installed in this sandbox.** Code can be written but not run/built/tested here.
-The user must run `npm install`, `npm run build`, `npm test`, etc. themselves to verify.
+**Node/npm ARE installed** (verified 2026-06-09: Node 26.1.0, npm 11.16.0) — earlier sessions'
+"not installed" note is stale. `npm install` / `npm run build` / `npx vitest run` all work in the
+sandbox. **But `tsx` does not:** anything launched via `tsx` (`npm start`, `npm run dev`, Playwright's
+webServer) dies with `Error: listen EPERM ... /tmp/.../*.pipe` (tsx's IPC pipe is sandbox-forbidden).
+To run the server here, bundle it to CJS with esbuild and run the bundle with bare `node` — see the
+`run-learning-tree` skill (`.claude/skills/run-learning-tree/smoke.sh`). Playwright E2E still needs a
+real machine (browser + working tsx).
 
 ## Conventions
 

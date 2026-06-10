@@ -1,6 +1,7 @@
 ---
 title: Quadratic Equations
 order: 2
+completed: false
 ---
 
 # Quadratic Equations

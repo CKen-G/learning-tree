@@ -1,6 +1,7 @@
 ---
 title: Linear Equations
 order: 1
+completed: false
 ---
 
 # Linear Equations

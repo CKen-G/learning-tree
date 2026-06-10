@@ -1,6 +1,7 @@
 ---
 title: Variables
 order: 1
+completed: false
 ---
 
 # Variables

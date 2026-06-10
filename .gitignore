@@ -18,6 +18,9 @@
 # Claude local
 .claude/settings.local.json
 
+# Internal design doc — not shipped with the repo
+learning-tree-spec-sheet.md
+
 # Node / build
 node_modules/
 dist/
