@@ -1,4 +1,4 @@
-# 🌳 Learning Tree
+# Learning Tree
 
 **Turn a folder of Markdown notes into a check-off-as-you-learn study tree.**
 
@@ -80,7 +80,7 @@ The app writes **only** `completed` / `completed_at`; every other key, your
 ordering, and your comments are left untouched. Keep `content/` under git and
 each check-off becomes a reviewable, revertible diff.
 
-> ✨ The easiest way to add a concept with correct frontmatter, filename prefix,
+> The easiest way to add a concept with correct frontmatter, filename prefix,
 > and ordering is the **`new-concept`** skill — just run `/new-concept`.
 
 ## Configuration
